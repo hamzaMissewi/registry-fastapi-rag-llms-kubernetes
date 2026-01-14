@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reg-lm-api
+spec:
+  replicas: 2 # Scale to 2 pods
+  selector:
+    matchLabels:
+      app: reg-lm-api
+  template:
+    metadata:
+      labels:
+        app: reg-lm-api
+    spec:
+      containers:
+        - name: reg-lm-api
+          image: reg-lm-api-gpu:latest # Push to registry
+          # image: reg-lm-api:latest # Push to a registry like Docker Hub first
+          ports:
+            - containerPort: 8000
+          resources:
+            limits:
+              nvidia.com/gpu: 1 # Request 1 GPU per pod
+          volumeMounts:
+            - mountPath: /app/models
+              name: model-storage
+            - mountPath: /app/vectors
+              name: vector-storage
+      volumes:
+        - name: model-storage
+          persistentVolumeClaim:
+            claimName: model-pvc # Create PVC for persistence
+          # emptyDir: {} # For prod, use PersistentVolume
+        - name: vector-storage
+          persistentVolumeClaim:
+            claimName: vector-pvc
+# kubectl apply -f deployment.yaml -f service.yaml
