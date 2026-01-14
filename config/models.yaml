@@ -1,0 +1,156 @@
+# 🤖 Model Configuration File
+# Define available models and their configurations for the RAG FastAPI Kubernetes project
+
+models:
+  # Text Generation Models
+  SmolLM-135M:
+    name: "SmolLM-135M"
+    source: "huggingface"
+    hf_path: "HuggingFaceTB/SmolLM-135M"
+    type: "generation"
+    parameters: 135000000
+    size_mb: 270.0
+    description: "Small language model for text generation tasks"
+    tags: ["small", "generation", "fast"]
+    quantization:
+      enabled: true
+      supported_bits: [4, 8]
+      default_bits: 4
+    device:
+      default: "auto"
+      supported: ["cpu", "cuda"]
+    performance:
+      avg_inference_time_ms: 150
+      throughput_tokens_per_second: 25
+      memory_usage_mb: 500
+
+  GPT-2-Small:
+    name: "GPT-2 Small"
+    source: "huggingface"
+    hf_path: "gpt2"
+    type: "generation"
+    parameters: 124000000
+    size_mb: 500.0
+    description: "OpenAI's GPT-2 small model for general text generation"
+    tags: ["medium", "generation", "openai"]
+    quantization:
+      enabled: true
+      supported_bits: [4, 8]
+      default_bits: 4
+    device:
+      default: "auto"
+      supported: ["cpu", "cuda"]
+    performance:
+      avg_inference_time_ms: 200
+      throughput_tokens_per_second: 20
+      memory_usage_mb: 800
+
+  # Embedding Models
+  all-MiniLM-L6-v2:
+    name: "all-MiniLM-L6-v2"
+    source: "huggingface"
+    hf_path: "sentence-transformers/all-MiniLM-L6-v2"
+    type: "embedding"
+    dimensions: 384
+    size_mb: 90.0
+    description: "Universal sentence embedding model"
+    tags: ["embedding", "universal", "fast"]
+    max_sequence_length: 512
+    performance:
+      avg_embedding_time_ms: 15
+      throughput_texts_per_second: 100
+      memory_usage_mb: 1000
+
+  e5-large-v2:
+    name: "e5-large-v2"
+    source: "huggingface"
+    hf_path: "intfloat/e5-large-v2"
+    type: "embedding"
+    dimensions: 1024
+    size_mb: 1330.0
+    description: "Large embedding model for high-quality representations"
+    tags: ["embedding", "large", "high-quality"]
+    max_sequence_length: 512
+    performance:
+      avg_embedding_time_ms: 45
+      throughput_texts_per_second: 50
+      memory_usage_mb: 2000
+
+# Model Categories
+categories:
+  generation:
+    description: "Models for text generation tasks"
+    default_parameters:
+      max_new_tokens: 150
+      temperature: 0.7
+      top_p: 0.9
+      do_sample: true
+    recommended_models: ["SmolLM-135M", "GPT-2-Small"]
+
+  embedding:
+    description: "Models for text embedding and semantic search"
+    default_parameters:
+      batch_size: 32
+      normalize_embeddings: true
+    recommended_models: ["all-MiniLM-L6-v2", "e5-large-v2"]
+
+# Global Settings
+settings:
+  model_registry:
+    cache_size: 3
+    auto_unload_timeout: 3600 # seconds
+    preload_models: ["all-MiniLM-L6-v2"]
+
+  optimization:
+    default_quantization: 4
+    enable_model_pruning: false
+    memory_threshold_mb: 4000
+
+  monitoring:
+    enable_performance_tracking: true
+    log_inference_times: true
+    track_memory_usage: true
+    metrics_retention_days: 30
+
+# Hardware Profiles
+hardware_profiles:
+  cpu_only:
+    description: "CPU-only deployment"
+    max_concurrent_models: 2
+    memory_limit_mb: 8000
+    recommended_models: ["SmolLM-135M", "all-MiniLM-L6-v2"]
+
+  gpu_single:
+    description: "Single GPU deployment"
+    max_concurrent_models: 1
+    memory_limit_mb: 16000
+    recommended_models: ["SmolLM-135M", "GPT-2-Small", "e5-large-v2"]
+    cuda_version: "12.0+"
+
+  multi_gpu:
+    description: "Multi-GPU deployment for large models"
+    max_concurrent_models: 4
+    memory_limit_mb: 32000
+    recommended_models: ["GPT-2-Small", "e5-large-v2"]
+    cuda_version: "12.0+"
+
+# Deployment Environments
+environments:
+  development:
+    description: "Local development environment"
+    models_dir: "./models"
+    log_level: "DEBUG"
+    enable_hot_reload: true
+
+  testing:
+    description: "Testing environment"
+    models_dir: "./models-test"
+    log_level: "INFO"
+    enable_hot_reload: false
+
+  production:
+    description: "Production environment"
+    models_dir: "/app/models"
+    log_level: "WARNING"
+    enable_hot_reload: false
+    enable_metrics: true

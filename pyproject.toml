@@ -1,10 +1,221 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "rag-fastapi-kubernetes"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "🚀 RAG FastAPI Kubernetes - Mini Language Model Registry API"
 readme = "README.md"
-requires-python = ">=3.13"
-dependencies = [
-    "fastapi>=0.128.0",
-    "uvicorn>=0.40.0",
+license = "MIT"
+requires-python = ">=3.12"
+authors = [
+    {name = "RAG FastAPI Team", email = "team@rag-fastapi.com"},
 ]
+keywords = [
+    "fastapi",
+    "kubernetes",
+    "rag",
+    "machine-learning",
+    "nlp",
+    "huggingface",
+    "transformers",
+    "vector-search",
+    "faiss",
+    "model-registry",
+    "llm",
+    "mini-lm",
+    "docker",
+    "microservices",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Framework :: FastAPI",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+dependencies = [
+    # Core Framework
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    
+    # Machine Learning
+    "transformers>=4.36.0",
+    "torch>=2.1.0",
+    "sentence-transformers>=2.2.0",
+    "accelerate>=0.25.0",
+    "bitsandbytes>=0.41.0",
+    
+    # Vector Search
+    "faiss-cpu>=1.7.0",
+    "numpy>=1.24.0",
+    "scipy>=1.11.0",
+    
+    # Data Processing
+    "pandas>=2.1.0",
+    "pyarrow>=14.0.0",
+    
+    # Security
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "python-multipart>=0.0.6",
+    
+    # Monitoring
+    "prometheus-client>=0.19.0",
+    "structlog>=23.2.0",
+    "psutil>=5.9.0",
+    
+    # Async
+    "asyncio-mqtt>=0.13.0",
+    "redis[hiredis]>=4.5.0",
+    
+    # HTTP Client
+    "httpx>=0.25.0",
+    "aiohttp>=3.9.0",
+    
+    # Configuration
+    "python-decouple>=3.8",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Testing
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "httpx>=0.25.0",
+    "locust>=2.17.0",
+    
+    # Code Quality
+    "black>=23.11.0",
+    "mypy>=1.7.0",
+    "flake8>=6.1.0",
+    "isort>=5.12.0",
+    
+    # Documentation
+    "mkdocs>=1.5.0",
+    "mkdocs-material>=9.4.0",
+    
+    # Development Tools
+    "pre-commit>=3.5.0",
+    "bandit>=1.7.5",
+    "safety>=2.3.0",
+    
+    # Performance
+    "orjson>=3.9.0",
+    "aiofiles>=23.2.0",
+]
+
+ui = [
+    # Web Interface (optional)
+    "streamlit>=1.28.0",
+    "gradio>=4.7.0",
+]
+
+analytics = [
+    # Advanced Analytics
+    "matplotlib>=3.7.0",
+    "seaborn>=0.12.0",
+    "plotly>=5.17.0",
+]
+
+cloud = [
+    # Cloud SDKs
+    "boto3>=1.29.0",  # AWS
+    "azure-identity>=1.14.0",  # Azure
+    "google-cloud-aiplatform>=0.34.0",  # Google Cloud
+]
+
+database = [
+    # Persistent Storage
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.12.0",
+    "psycopg2-binary>=2.9.0",  # PostgreSQL
+    "redis>=4.5.0",  # Redis
+]
+
+[project.urls]
+Homepage = "https://github.com/your-org/rag-fastapi-kubernetes"
+Documentation = "https://rag-fastapi-kubernetes.readthedocs.io/"
+Repository = "https://github.com/your-org/rag-fastapi-kubernetes.git"
+"Bug Tracker" = "https://github.com/your-org/rag-fastapi-kubernetes/issues"
+
+[project.scripts]
+start = "uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+test = "pytest tests/ -v --cov=main"
+lint = "black main.py tests/ && mypy main.py"
+format = "black main.py tests/ && isort main.py tests/"
+build = "docker build -t rag-fastapi-api ."
+deploy = "kubectl apply -f config/ -n rag-api"
+
+[tool.hatch.build.targets]
+wheel = {packages = ["main"]}
+
+[tool.hatch.envs]
+default = "dev"
+dev = {dependencies = [
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+    "black",
+    "mypy",
+]}
+
+[tool.black]
+line-length = 88
+target-version = ['py312']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  \.git
+  \.hg
+  \.mypy_cache
+  \.tox
+  \.venv
+  _build
+  buck-out
+  build
+  dist
+)/
+'''
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+addopts = "-v --cov=main --cov-report=html --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["main"]
+omit = [
+    "*/tests/*",
+    "*/venv/*",
+    "*/__pycache__/*",
+]
+
+[tool.bandit]
+exclude_dirs = ["tests", "venv"]
+skips = ["B101", "B601"]
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+line_length = 88
+known_first_party = ["main", "models", "vectors"]
